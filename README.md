@@ -112,9 +112,14 @@ rubyscope://open?file=/abs/path/to/shop/app/models/order.rb&line=40
 ```
 
 With `repo=`, Rubyscope looks for the file in `~/git/<repo>`, so the same
-link works on every computer. `bin/install` makes Rubyscope the handler of
-these links on Linux. On macOS, run `rubyscope '<link>'` from a terminal for
-now.
+link works on every computer. A link can have both forms: then `file=` wins
+when that file is on this computer, and `repo=` is the fallback.
+`bin/install` makes Rubyscope the handler of these links on Linux. On macOS,
+run `rubyscope '<link>'` from a terminal for now.
+
+To open Ruby files from the [bb](https://getbb.app) agent app in Rubyscope,
+install the bb plugin in `integrations/bb-plugin-rubyscope/` (see its
+README).
 
 Rubyscope treats a link as untrusted. It runs nothing from it, and refuses
 a link whose line is not a number, whose file is missing, or whose path

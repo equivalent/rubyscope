@@ -24,7 +24,8 @@ This repo has no CI server. `bin/ci` runs the same checks a CI server would:
 2. lints, with warnings as errors (`cargo clippy -D warnings`)
 3. all tests, with the window tests (`cargo test`)
 4. Ruby syntax of `probe/rails_probe.rb`
-5. no private local paths or `.env` files in the repo
+5. the link tests of the bb plugin in `integrations/` (needs node)
+6. no private local paths or `.env` files in the repo
 
 Rules:
 

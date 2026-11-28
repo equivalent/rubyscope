@@ -6,6 +6,11 @@
 //! The `repo=` form finds the file in `~/git/<repo>` on this machine, so one
 //! link works on every computer, whatever its home folder is.
 //!
+//! A link can have both forms. Then `file=` wins when that file is on this
+//! machine, and `repo=` is the fallback. A chat app sends both: the full path
+//! opens the exact checkout (for example a worktree on another branch) on the
+//! machine that has it, and the repo name still works on every other one.
+//!
 //! A link comes from a web page, so it is data. Nothing in it is run, and it
 //! is never given to a shell. The line must be digits, the file must exist,
 //! and a `repo=` path must stay in its repo, else the link is refused.
@@ -42,8 +47,9 @@ pub fn parse_link(url: &str, home: &Path) -> Result<(PathBuf, Option<u32>), Stri
         l => return Err(format!("line is not a number: {l}")),
     };
 
+    let file_here = !file.is_empty() && Path::new(file).is_absolute() && Path::new(file).is_file();
     let mut root = None;
-    let file = if !repo.is_empty() {
+    let file = if !repo.is_empty() && !file_here {
         let good_name = repo.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b));
         if !good_name || repo == "." || repo == ".." {
             return Err(format!("bad repo name: {repo}"));
@@ -178,9 +184,24 @@ mod tests {
         let home = fake_home("repo");
         let url = "rubyscope://open?repo=shop&path=app/models/order.rb&line=181";
         assert_eq!(parse_link(url, &home), Ok((home.join("git/shop/app/models/order.rb"), Some(180))));
-        // repo= wins over file=, as in the nvim:// handler.
+        // With both forms, repo= is the fallback when the file= is not here.
         let url = "rubyscope://open?file=/nowhere.rb&repo=shop&path=app/models/order.rb";
-        assert!(parse_link(url, &home).is_ok());
+        assert_eq!(parse_link(url, &home), Ok((home.join("git/shop/app/models/order.rb"), None)));
+    }
+
+    #[test]
+    fn prefers_a_file_that_is_here_over_the_repo() {
+        let home = fake_home("both");
+        // A second checkout of the same repo, as a worktree on another branch.
+        let worktree = home.join("worktrees/shop-feature/app/models");
+        std::fs::create_dir_all(&worktree).unwrap();
+        std::fs::write(worktree.join("order.rb"), "class Order\n  # new\nend\n").unwrap();
+        let file = worktree.join("order.rb");
+        let url = format!("rubyscope://open?file={}&repo=shop&path=app/models/order.rb&line=2", file.display());
+        assert_eq!(parse_link(&url, &home), Ok((file, Some(1))));
+        // The repo= checks still apply when the repo= form is used.
+        let url = "rubyscope://open?file=/nowhere.rb&repo=shop&path=../../secret.rb";
+        assert_eq!(parse_link(url, &home).unwrap_err(), "path leaves the repo: ../../secret.rb");
     }
 
     #[test]

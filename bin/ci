@@ -4,7 +4,8 @@
 #   2. lints, with warnings as errors (cargo clippy)
 #   3. all tests: index rules, Rails rules, saved index, window tests (cargo test)
 #   4. Ruby syntax of the Rails probe (skipped when ruby is not installed)
-#   5. no private local paths or secret files in the files git tracks
+#   5. the link tests of the bb plugin (skipped when node is not installed)
+#   6. no private local paths or secret files in the files git tracks
 # It stops at the first step that fails and exits with status 1.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -30,6 +31,13 @@ if command -v ruby >/dev/null; then
   echo "Syntax OK"
 else
   echo "ruby is not installed, skipped"
+fi
+
+step "Link tests of the bb plugin"
+if command -v node >/dev/null; then
+  (cd integrations/bb-plugin-rubyscope && node --test rubyscope-link.test.ts) || fail "bb plugin link tests"
+else
+  echo "node is not installed, skipped"
 fi
 
 step "No private paths or secret files in the repo"
