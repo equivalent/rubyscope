@@ -5,7 +5,10 @@ import {
   guessRepo,
   hostFileTarget,
   pickSourceFolder,
+  RUBYSCOPE_EXTENSIONS,
+  extensionOf,
   repoName,
+  startsOnPlainClick,
   rubyscopeLink,
 } from "./rubyscope-link.ts";
 
@@ -74,4 +77,24 @@ test("the project folder on the file's machine wins", () => {
   assert.equal(pickSourceFolder(sources, "host_c"), "/a/git/shop");
   assert.equal(pickSourceFolder(sources, null), "/a/git/shop");
   assert.equal(pickSourceFolder([], "host_a"), null);
+});
+
+test("every file type has a form bb accepts, once", () => {
+  for (const ext of RUBYSCOPE_EXTENSIONS) {
+    assert.match(ext, /^[a-z0-9]+(?:[_-][a-z0-9]+)*$/, ext);
+  }
+  assert.equal(new Set(RUBYSCOPE_EXTENSIONS).size, RUBYSCOPE_EXTENSIONS.length);
+  for (const ext of ["rb", "yml", "json", "js", "md"]) {
+    assert.ok(RUBYSCOPE_EXTENSIONS.includes(ext), ext);
+  }
+});
+
+test("a plain click on a document keeps bb's preview", () => {
+  assert.equal(extensionOf("docs/Guide.MD"), "md");
+  assert.equal(extensionOf("Gemfile"), "");
+  assert.equal(extensionOf(".env"), "");
+  assert.equal(startsOnPlainClick("README.md"), false);
+  assert.equal(startsOnPlainClick("public/404.html"), false);
+  assert.equal(startsOnPlainClick("app/models/order.rb"), true);
+  assert.equal(startsOnPlainClick("config/locales/en.yml"), true);
 });

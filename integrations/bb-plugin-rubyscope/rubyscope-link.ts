@@ -1,7 +1,7 @@
 // Builds rubyscope:// links for the files bb shows. This file has no bb
 // imports, so its tests run with plain Node: `node --test`.
 
-/** File types that open in Rubyscope when you click a link to them in bb. */
+/** Ruby file types. */
 export const RUBY_EXTENSIONS = [
   "rb",
   "erb",
@@ -12,7 +12,69 @@ export const RUBY_EXTENSIONS = [
   "haml",
   "slim",
   "builder",
+  "rbs",
+  "rbi",
+  "thor",
 ];
+
+/** Other text files that a Rails repo has. Rubyscope shows them with colors.
+ * bb matches file openers by extension only, so files with no extension, such
+ * as `Gemfile`, cannot be listed. */
+export const OTHER_TEXT_EXTENSIONS = [
+  "yml",
+  "yaml",
+  "json",
+  "js",
+  "mjs",
+  "cjs",
+  "ts",
+  "tsx",
+  "jsx",
+  "coffee",
+  "css",
+  "scss",
+  "sass",
+  "html",
+  "htm",
+  "xml",
+  "md",
+  "markdown",
+  "txt",
+  "toml",
+  "ini",
+  "conf",
+  "cfg",
+  "sql",
+  "graphql",
+  "gql",
+  "sh",
+  "bash",
+  "zsh",
+  "lock",
+  "csv",
+  "dockerfile",
+];
+
+/** Every file type bb offers to open in Rubyscope. Where another plugin also
+ * claims a type, bb uses that one by default, and Rubyscope stays in the
+ * "Open with" menu and in Settings, Files. */
+export const RUBYSCOPE_EXTENSIONS = [...RUBY_EXTENSIONS, ...OTHER_TEXT_EXTENSIONS];
+
+/** Documents that bb renders well. No other plugin claims them, so Rubyscope
+ * is their default opener. A plain click on one keeps bb's rendered preview;
+ * Rubyscope starts only when you choose it from the right-click menu. */
+const PREVIEW_FIRST = new Set(["md", "markdown", "html", "htm"]);
+
+export function extensionOf(path: string): string {
+  const name = path.split("/").pop() ?? "";
+  const dot = name.lastIndexOf(".");
+  return dot > 0 ? name.slice(dot + 1).toLowerCase() : "";
+}
+
+/** Whether a plain left click on a link to this file starts Rubyscope. */
+export function startsOnPlainClick(path: string): boolean {
+  return !PREVIEW_FIRST.has(extensionOf(path));
+}
 
 /** What a link names. Rubyscope uses `file` when that file is on the
  * computer that opens the link, else `repo` and `path` in `~/git/<repo>`. */

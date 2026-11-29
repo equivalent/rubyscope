@@ -7,8 +7,18 @@ computer you click from.
 
 ## What it does
 
-- It adds Rubyscope as a file opener in bb for `.rb`, `.erb`, `.rake`,
-  `.ru`, `.gemspec`, `.jbuilder`, `.haml`, `.slim` and `.builder` files.
+- It adds Rubyscope as a file opener in bb for Ruby files (`.rb`, `.erb`,
+  `.rake`, `.gemspec` and more) and for the other text files of a Rails repo
+  (`.yml`, `.json`, `.js`, `.css`, `.md` and more). The full lists are in
+  `rubyscope-link.ts`. bb matches openers by extension only, so a file with no
+  extension, such as `Gemfile`, is not offered.
+- Where another plugin also opens a type (bb's File Editor opens `.rb`,
+  `.yml`, `.js` and many more), that plugin stays the default, and Rubyscope
+  is in the right-click "Open with" menu. Settings, Files, File openers makes
+  Rubyscope the default for a type.
+- A plain click on a Markdown or HTML link keeps bb's rendered preview, with
+  the "Open in Rubyscope" button. Rubyscope starts for those only when you
+  choose it from the right-click menu.
 - A click on such a link opens a tab in bb's side panel. The tab sends a
   `rubyscope://` link to your browser, and the browser starts Rubyscope.
   The tab also shows bb's normal preview, and an "Open in Rubyscope" button

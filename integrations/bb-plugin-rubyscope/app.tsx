@@ -1,6 +1,6 @@
 // bb-plugin-rubyscope: opens Ruby file links from bb in Rubyscope.
 //
-// The plugin registers a file opener for Ruby files. When you click such a
+// The plugin registers a file opener for Ruby and other text files. When you click such a
 // link in a bb thread, the side panel tab sends a rubyscope:// link to the
 // browser, so Rubyscope opens on the computer you sit at, at the linked line.
 // The tab still shows bb's own preview, with a button to open the file again.
@@ -8,11 +8,12 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { definePluginApp, useSdk } from "@get-bb/plugin-sdk/app";
 import type { PluginFileOpenerProps, PluginFileOpenerSource } from "@get-bb/plugin-sdk/app";
 import {
-  RUBY_EXTENSIONS,
+  RUBYSCOPE_EXTENSIONS,
   checkoutTarget,
   hostFileTarget,
   pickSourceFolder,
   rubyscopeLink,
+  startsOnPlainClick,
   type LinkTarget,
 } from "./rubyscope-link.ts";
 
@@ -28,6 +29,8 @@ const LAUNCH_DELAY_MS = 150;
 interface LinkClick {
   href: string;
   at: number;
+  /** "contextmenu" when the link was right-clicked to pick an opener. */
+  kind: string;
 }
 let lastClick: LinkClick | null = null;
 const usedClicks = new WeakSet<LinkClick>();
@@ -37,7 +40,7 @@ function rememberClick(event: Event) {
   const target = event.target;
   const anchor = target instanceof Element ? target.closest("a[href]") : null;
   if (!anchor) return;
-  lastClick = { href: anchor.getAttribute("href") ?? "", at: performance.now() };
+  lastClick = { href: anchor.getAttribute("href") ?? "", at: performance.now(), kind: event.type };
   for (const listener of clickListeners) listener();
 }
 
@@ -136,6 +139,7 @@ function RubyscopeTab({ path, source, experimental_lineRange: lineRange, Origina
   // the line from this click and not from the one before.
   useEffect(() => {
     if (!link || !canOpenDesktopApps() || !clickedLinkTo(click, path)) return;
+    if (click?.kind === "click" && !startsOnPlainClick(path)) return;
     usedClicks.add(click as LinkClick);
     setTimeout(() => {
       if (!linkRef.current) return;
@@ -180,7 +184,7 @@ export default definePluginApp((app) => {
   app.slots.fileOpener({
     id: "rubyscope",
     title: "Rubyscope",
-    extensions: RUBY_EXTENSIONS,
+    extensions: RUBYSCOPE_EXTENSIONS,
     component: RubyscopeTab,
   });
 });
