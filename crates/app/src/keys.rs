@@ -173,6 +173,8 @@ impl Action {
         match self {
             Action::NextChange => vec!["]", "alt+down"],
             Action::PrevChange => vec!["[", "alt+up"],
+            // Ctrl+W also closes the tab on macOS. Elsewhere it is the same key.
+            Action::CloseTab => vec!["cmd+w", "ctrl+w"],
             other => other.default_key().into_iter().collect(),
         }
     }
@@ -301,7 +303,9 @@ impl Keymap {
                 _ => action.default_keys(),
             };
             for s in texts.into_iter().filter_map(Shortcut::parse) {
-                bindings.push((*action, s));
+                if !bindings.contains(&(*action, s)) {
+                    bindings.push((*action, s));
+                }
             }
         }
         // Check bindings with more modifiers first, so Ctrl+Shift+F is not
@@ -385,6 +389,17 @@ mod tests {
         let k = Keymap::from_table(&table);
         assert!(k.shortcut(Action::ToggleBlame).unwrap().modifiers.alt);
         assert_eq!(k.shortcut(Action::GoToFile).unwrap().label(), format!("{CMD}+P"));
+    }
+
+    #[test]
+    fn ctrl_w_closes_the_tab() {
+        let k = Keymap::from_table(&toml::Table::new());
+        let labels = k.labels(Action::CloseTab);
+        assert!(labels.split(", ").any(|l| l == "Ctrl+W"), "{labels}");
+        // On Linux Cmd+W and Ctrl+W are the same key, shown once.
+        if !MAC {
+            assert_eq!(labels, "Ctrl+W");
+        }
     }
 
     #[test]

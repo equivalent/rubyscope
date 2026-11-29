@@ -733,8 +733,17 @@ fn close_tabs_from_the_tab_menu() {
     assert_eq!(tabs(&h), ["entity.rb"]);
     assert_eq!(current_rel(&h), "app/models/entity.rb");
 
+    // Close all tabs but billing.rb: billing.rb becomes active.
+    open(&mut h, &root, "app/services/billing.rb");
     open(&mut h, &root, "app/models/invoice.rb");
-    right_click_name(&mut h, "entity.rb", true);
+    right_click_name(&mut h, "billing.rb", true);
+    h.get_by_label("Close other tabs").click();
+    let _ = h.run_ok();
+    assert_eq!(tabs(&h), ["billing.rb"]);
+    assert_eq!(current_rel(&h), "app/services/billing.rb");
+
+    open(&mut h, &root, "app/models/invoice.rb");
+    right_click_name(&mut h, "billing.rb", true);
     h.get_by_label("Close all tabs").click();
     let _ = h.run_ok();
     assert!(h.state().tabs.is_empty());

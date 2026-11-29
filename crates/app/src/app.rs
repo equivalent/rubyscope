@@ -86,6 +86,7 @@ pub enum TabClose {
     This,
     Left,
     Right,
+    Others,
     All,
 }
 
@@ -2716,6 +2717,7 @@ impl App {
                                 (TabClose::This, "Close"),
                                 (TabClose::Left, "Close tabs to the left"),
                                 (TabClose::Right, "Close tabs to the right"),
+                                (TabClose::Others, "Close other tabs"),
                                 (TabClose::All, "Close all tabs"),
                             ] {
                                 if ui.button(label).clicked() {
@@ -2774,7 +2776,8 @@ impl App {
         }
     }
 
-    /// Closes tab `i`, or the tabs to its left or right, or all tabs. The
+    /// Closes tab `i`, or the tabs to its left or right, or all other
+    /// tabs, or all tabs. The
     /// active tab stays active when it is still open; else tab `i` (or the
     /// tab next to it) becomes active.
     pub(crate) fn close_tabs(&mut self, i: usize, what: TabClose) {
@@ -2785,6 +2788,7 @@ impl App {
             TabClose::This => j != i,
             TabClose::Left => j >= i,
             TabClose::Right => j <= i,
+            TabClose::Others => j == i,
             TabClose::All => false,
         };
         let active = self.active;
