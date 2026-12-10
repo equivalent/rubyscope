@@ -102,6 +102,9 @@ pub struct App {
     indexed: Option<(usize, usize, f64)>,
     memory: Memory,
     tree: FileTree,
+    /// The file the tree last scrolled to. When the active tab shows
+    /// another file, the tree scrolls to that file.
+    tree_follows: Option<PathBuf>,
     all_files: Arc<Vec<String>>,
     pub tabs: Vec<OpenFile>,
     pub active: usize,
@@ -454,6 +457,7 @@ impl App {
             indexed: None,
             memory: Memory::new(),
             tree: FileTree::default(),
+            tree_follows: None,
             all_files: Arc::new(Vec::new()),
             tabs: Vec::new(),
             active: 0,
@@ -2356,6 +2360,15 @@ impl App {
                     SidebarTab::Files => {
                         let current = self.current().map(|t| t.rel.clone());
                         let project = self.root.clone().unwrap_or_default();
+                        let active = self.current().map(|t| t.path.clone());
+                        if active != self.tree_follows {
+                            if let (Some(path), Some(rel)) = (&active, &current)
+                                && path.starts_with(&project)
+                            {
+                                self.tree.reveal(rel);
+                            }
+                            self.tree_follows = active;
+                        }
                         let marks = self.show_diff.then(|| self.diff_marks.clone());
                         if let Some(rel) = self.tree.ui(ui, &theme, current.as_deref(), &project, marks.as_deref())
                             && let Some(root) = self.root.clone()
